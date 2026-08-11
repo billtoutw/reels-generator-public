@@ -1,0 +1,5 @@
+{
+  "name": "短影音腳本產生器",
+  "description": "貼上文章網址或純文字，快速生成可編輯的短影音腳本、分鏡與素材包。",
+  "requestFramePermissions": []
+}
