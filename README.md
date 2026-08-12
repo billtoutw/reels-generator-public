@@ -1,70 +1,119 @@
-# 短影音腳本產生器
+# Short-form Video Script Generator
 
-一個以 React、Vite 與 Express 組成的短影音腳本工作台。貼上文章網址或文字素材後，可以生成腳本、分鏡表，以及可直接交給剪輯流程使用的透明字卡素材包。
+A React, Vite, and Express workspace for turning an article URL or plain text into a short-form video package: a structured narration script, storyboard, and downloadable title-card assets.
 
-## 功能
+## Live demo
 
-- 從網址或純文字讀取素材
-- 使用 Gemini 生成結構化口白與分鏡
-- 支援影片長度、腳本架構、敏感度與風格範例設定
-- 匯出 storyboard JSON、字卡 PNG 與文字檔 ZIP
-- 前後端可分開部署
+Try the deployed showcase:
 
-## 本機開發
+[Open the live demo](https://reels-generator-ten.vercel.app/)
 
-1. 安裝依賴：
+## Features
 
-   ```bash
-   npm install
-   ```
+- Accepts either a public article URL or pasted plain text.
+- Extracts article content from a public URL before generation.
+- Uses the Gemini API to generate planning analysis, narration, and a storyboard.
+- Supports 30-second, 60-second, and 90-second script targets.
+- Provides automatic structure selection or a set of editorial structures.
+- Includes topic sensitivity, script-variant, style-example, and creativity controls.
+- Exports a ZIP package containing storyboard data, text cards, and transparent PNG title cards.
+- Supports separate frontend and backend deployments.
 
-2. 複製環境變數範例並填入 Gemini API key：
+## How to use the live demo
 
-   ```bash
-   cp .env.example .env.local
-   ```
+1. Open the [live demo](https://reels-generator-ten.vercel.app/).
+2. Choose an input method:
+   - **Article URL**: paste a publicly accessible article URL.
+   - **Plain text**: paste the source material directly into the text area.
+3. Open the generation settings and choose a target video length: 30, 60, or 90 seconds.
+4. Optionally adjust the advanced settings:
+   - **Structure**: let the AI choose a suitable structure or select one manually.
+   - **Topic sensitivity**: choose low, medium, or high sensitivity.
+   - **Script variant**: let the AI recommend a version, or lock the result to conservative, balanced, or aggressive.
+   - **Style examples**: paste one or more high-quality script samples to guide the writing style.
+   - **Creativity**: move the slider toward conservative or more imaginative output.
+5. Click **Start Script Generation** and wait for the analysis and script to finish.
+6. Review the generated sections:
+   - Planning analysis
+   - Structured narration script
+   - Storyboard
+   - Full Markdown output
+7. Click **Export Asset Pack ZIP** to download the storyboard JSON, text cards, and PNG title-card assets.
 
-3. 啟動全端開發伺服器：
+When using URL input, the source page must be publicly reachable and contain enough article text for extraction. Generated content should be reviewed and edited before publication.
 
-   ```bash
-   npm run dev
-   ```
+## Local development
 
-Vite 開發伺服器會透過 `vite.config.ts` 將 `/api` proxy 到本機 Express server。
+### Requirements
 
-## 分開部署
+- Node.js 20 or later
+- A Gemini API key for AI generation
 
-### Vercel 前端
+### Setup
 
-- Framework Preset：`Vite`
-- Build Command：`npm run build:client`
-- 環境變數：`VITE_API_URL=https://你的後端網址`
+```bash
+npm install
+cp .env.example .env.local
+```
 
-### Render 後端
+Set the backend API key in `.env.local`:
 
-- Build Command：`npm install && npm run build:server`
-- Start Command：`npm start`
-- 環境變數：
-  - `GEMINI_API_KEY`：Gemini API key
-  - `FRONTEND_URL`：前端完整網址，不要加結尾 `/`
+```env
+GEMINI_API_KEY="your_gemini_api_key"
+```
 
-若前後端部署在同一個服務，也可以直接使用 `npm run build` 後執行 `npm start`。
+Start the full-stack development server:
 
-## 注意事項
+```bash
+npm run dev
+```
 
-- API key 只應放在後端環境變數，請勿提交 `.env.local` 或真實金鑰。
-- 使用者貼上的文章內容與生成結果可能含有第三方著作內容；發布前請自行確認來源與授權。
-- `build-server/` 是 TypeScript 編譯輸出，會在建置時產生，不應手動提交。
-- 預設提示詞是通用範本；請透過介面傳入自己的風格範例，不要把內部文件或未授權素材放進 repository。
+The Vite frontend uses the proxy configured in `vite.config.ts` to forward `/api` requests to the local Express server.
+
+## Environment variables
+
+- `GEMINI_API_KEY`: backend-only Gemini API key used for planning and script generation.
+- `FRONTEND_URL`: the deployed frontend URL allowed by backend CORS settings. Do not include a trailing slash.
+- `VITE_API_URL`: the remote backend URL used by a separately deployed frontend. Leave it empty for local development.
+
+Never commit `.env.local`, API keys, or other secrets.
+
+## Deployment
+
+### Vercel frontend
+
+- Framework preset: **Vite**
+- Build command: `npm run build:client`
+- Output directory: `dist`
+- Environment variable: `VITE_API_URL=https://your-backend.example.com`
+
+### Render backend
+
+- Build command: `npm install && npm run build:server`
+- Start command: `npm start`
+- Environment variables:
+  - `GEMINI_API_KEY`: Gemini API key
+  - `FRONTEND_URL`: complete Vercel frontend URL without a trailing slash
+
+For a single-service deployment, build both parts with `npm run build` and start the production server with `npm start`.
 
 ## Scripts
 
-- `npm run dev`：啟動開發環境
-- `npm run build`：建置前端與後端
-- `npm run lint`：執行 TypeScript 型別檢查
-- `npm run clean`：移除建置輸出
-- `npm start`：啟動編譯後的 production server
+- `npm run dev`: start the local full-stack development server.
+- `npm run build:client`: build the Vite frontend.
+- `npm run build:server`: compile the Express server.
+- `npm run build`: build both frontend and backend.
+- `npm run lint`: run the TypeScript check without emitting files.
+- `npm run clean`: remove generated build output.
+- `npm start`: start the compiled production server.
+
+## Responsible use
+
+- Only submit URLs and text that you are authorized to process.
+- Do not submit private pages, confidential documents, API keys, or personal data.
+- Article text and generated scripts may contain copyrighted material; confirm the relevant rights before publication.
+- Treat AI output as a draft and verify factual claims, quotations, and source context before release.
 
 ## License
 
-本專案採用 [MIT License](./LICENSE)。第三方套件與字型仍受其各自授權條款約束。
+This project is released under the [MIT License](./LICENSE). Third-party packages and fonts remain subject to their respective licenses.
